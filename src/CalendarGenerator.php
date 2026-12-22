@@ -8,6 +8,7 @@ use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Color;
+use TCPDF;
 
 class CalendarGenerator
 {
@@ -542,5 +543,181 @@ class CalendarGenerator
         $date = new \DateTime("{$year}-{$month}-01");
         $dayOfWeek = (int) $date->format('N'); // 1 (Monday) to 7 (Sunday)
         return $dayOfWeek - 1; // Convert to 0-indexed (0 = Monday)
+    }
+
+    /**
+     * Generate PDF calendar
+     */
+    public function generatePdf(int $year, bool $includeNational = true, bool $includeState = true, bool $includeSchool = true): TCPDF
+    {
+        $this->includeNational = $includeNational;
+        $this->includeState = $includeState;
+        $this->includeSchool = $includeSchool;
+
+        // Build holidays array based on options
+        $this->holidays = [];
+        if ($this->includeNational) {
+            $this->holidays = array_merge($this->holidays, $this->nationalHolidays);
+        }
+        if ($this->includeState) {
+            $this->holidays = array_merge($this->holidays, $this->stateHolidays);
+        }
+
+        // Create PDF in landscape A4
+        $pdf = new TCPDF('L', 'mm', 'A4', true, 'UTF-8', false);
+
+        // Set document info
+        $pdf->SetCreator('Excel Calendar Generator');
+        $pdf->SetAuthor('AHMAD SAIFUL BAHRI');
+        $pdf->SetTitle('Calendar ' . $year);
+
+        // Remove default header/footer
+        $pdf->setPrintHeader(false);
+        $pdf->setPrintFooter(false);
+
+        // Set margins
+        $pdf->SetMargins(10, 10, 10);
+        $pdf->SetAutoPageBreak(false, 0);
+
+        // Generate 12 pages (one per month)
+        for ($month = 1; $month <= 12; $month++) {
+            $pdf->AddPage('L', 'A4');
+            $this->renderPdfMonth($pdf, $year, $month);
+        }
+
+        return $pdf;
+    }
+
+    /**
+     * Render a single month page in PDF
+     */
+    private function renderPdfMonth(TCPDF $pdf, int $year, int $month): void
+    {
+        $pageWidth = 277; // A4 landscape width in mm (297 - 20 margins)
+        $pageHeight = 190; // A4 landscape height in mm (210 - 20 margins)
+        $startX = 10;
+        $startY = 10;
+
+        $colWidth = $pageWidth / 7;
+        $headerHeight = 12;
+        $monthHeaderHeight = 10;
+        $dayHeaderHeight = 8;
+
+        // Year Header
+        $pdf->SetFillColor(27, 79, 114); // COLOR_YEAR_HEADER
+        $pdf->SetTextColor(255, 255, 255);
+        $pdf->SetFont('helvetica', 'B', 18);
+        $pdf->SetXY($startX, $startY);
+        $pdf->Cell($pageWidth, $headerHeight, $year, 1, 0, 'C', true);
+
+        // Month Header
+        $pdf->SetFillColor(46, 134, 171); // COLOR_MONTH_HEADER
+        $pdf->SetFont('helvetica', 'B', 14);
+        $pdf->SetXY($startX, $startY + $headerHeight);
+        $pdf->Cell($pageWidth, $monthHeaderHeight, self::MONTHS[$month], 1, 0, 'C', true);
+
+        // Day Headers
+        $currentY = $startY + $headerHeight + $monthHeaderHeight;
+        $pdf->SetFont('helvetica', 'B', 10);
+
+        foreach (self::DAYS as $index => $day) {
+            $currentX = $startX + ($index * $colWidth);
+
+            if ($index >= 5) {
+                $pdf->SetFillColor(128, 128, 128); // Weekend
+            } elseif ($index % 2 === 0) {
+                $pdf->SetFillColor(91, 44, 111); // Dark purple
+            } else {
+                $pdf->SetFillColor(175, 122, 197); // Light purple
+            }
+
+            $pdf->SetXY($currentX, $currentY);
+            $pdf->Cell($colWidth, $dayHeaderHeight, $day, 1, 0, 'C', true);
+        }
+
+        // Calendar Grid
+        $daysInMonth = cal_days_in_month(CAL_GREGORIAN, $month, $year);
+        $firstDayOfWeek = $this->getFirstDayOfWeek($year, $month);
+
+        $gridStartY = $currentY + $dayHeaderHeight;
+        $remainingHeight = $pageHeight - ($gridStartY - $startY);
+        $totalWeeks = ceil(($firstDayOfWeek + $daysInMonth) / 7);
+        $rowHeight = $remainingHeight / $totalWeeks;
+
+        $currentDay = 1;
+
+        for ($week = 0; $week < $totalWeeks; $week++) {
+            $rowY = $gridStartY + ($week * $rowHeight);
+
+            for ($col = 0; $col < 7; $col++) {
+                $cellX = $startX + ($col * $colWidth);
+                $showDate = false;
+                $dateNumber = null;
+
+                if ($week === 0 && $col < $firstDayOfWeek) {
+                    $showDate = false;
+                } elseif ($currentDay <= $daysInMonth) {
+                    $showDate = true;
+                    $dateNumber = $currentDay;
+                    $currentDay++;
+                }
+
+                $isWeekend = ($col >= 5);
+
+                // Check holidays
+                $holidayName = null;
+                $isHoliday = false;
+                $isSchoolHoliday = false;
+
+                if ($showDate && $dateNumber !== null) {
+                    $dateKey = sprintf('%04d-%02d-%02d', $year, $month, $dateNumber);
+                    if (isset($this->holidays[$dateKey])) {
+                        $holidayName = $this->holidays[$dateKey];
+                        $isHoliday = true;
+                    }
+                    if ($this->includeSchool && isset($this->schoolHolidays[$dateKey])) {
+                        $isSchoolHoliday = true;
+                    }
+                }
+
+                // Set background color
+                if ($isHoliday && $isSchoolHoliday) {
+                    $pdf->SetFillColor(255, 235, 59); // Yellow for both
+                } elseif ($isHoliday) {
+                    $pdf->SetFillColor(250, 219, 216); // Pink
+                } elseif ($isSchoolHoliday && $isWeekend) {
+                    $pdf->SetFillColor(230, 217, 140); // Darker yellow-gray
+                } elseif ($isSchoolHoliday) {
+                    $pdf->SetFillColor(255, 249, 196); // Light yellow
+                } elseif ($isWeekend) {
+                    $pdf->SetFillColor(211, 211, 211); // Gray
+                } else {
+                    $pdf->SetFillColor(255, 255, 255); // White
+                }
+
+                // Draw cell background
+                $pdf->SetXY($cellX, $rowY);
+                $pdf->Cell($colWidth, $rowHeight, '', 1, 0, '', true);
+
+                // Draw date number
+                if ($showDate && $dateNumber !== null) {
+                    $pdf->SetTextColor(0, 0, 0);
+                    $pdf->SetFont('helvetica', 'B', 10);
+                    $pdf->SetXY($cellX + $colWidth - 8, $rowY + 1);
+                    $pdf->Cell(6, 5, $dateNumber, 0, 0, 'R');
+
+                    // Draw holiday name
+                    if ($holidayName) {
+                        $pdf->SetTextColor(192, 57, 43); // Red text
+                        $pdf->SetFont('helvetica', 'B', 6);
+                        $pdf->SetXY($cellX + 1, $rowY + 7);
+                        $pdf->MultiCell($colWidth - 2, 3, $holidayName, 0, 'L');
+                    }
+                }
+            }
+        }
+
+        // Reset text color
+        $pdf->SetTextColor(0, 0, 0);
     }
 }

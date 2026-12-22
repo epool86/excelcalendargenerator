@@ -19,19 +19,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['year'])) {
     $includeState = isset($_POST['include_state']);
     $includeSchool = isset($_POST['include_school']);
 
-    // Generate Excel
     $generator = new CalendarGenerator();
-    $spreadsheet = $generator->generate($year, $includeNational, $includeState, $includeSchool);
 
-    // Set headers for download
-    header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    header('Content-Disposition: attachment; filename="Calendar_' . $year . '.xlsx"');
-    header('Cache-Control: max-age=0');
+    // Check if PDF or Excel
+    if (isset($_POST['format']) && $_POST['format'] === 'pdf') {
+        // Generate PDF
+        $pdf = $generator->generatePdf($year, $includeNational, $includeState, $includeSchool);
 
-    // Output file
-    $writer = new Xlsx($spreadsheet);
-    $writer->save('php://output');
-    exit;
+        // Output PDF
+        $pdf->Output('Calendar_' . $year . '.pdf', 'D');
+        exit;
+    } else {
+        // Generate Excel
+        $spreadsheet = $generator->generate($year, $includeNational, $includeState, $includeSchool);
+
+        // Set headers for download
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment; filename="Calendar_' . $year . '.xlsx"');
+        header('Cache-Control: max-age=0');
+
+        // Output file
+        $writer = new Xlsx($spreadsheet);
+        $writer->save('php://output');
+        exit;
+    }
 }
 
 // Default selected year
@@ -162,6 +173,25 @@ $currentYear = (int) date('Y');
             transform: translateY(0);
         }
 
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .button-group button {
+            flex: 1;
+            font-size: 16px;
+            padding: 14px 20px;
+        }
+
+        .btn-pdf {
+            background: linear-gradient(135deg, #C0392B 0%, #E74C3C 100%) !important;
+        }
+
+        .btn-pdf:hover {
+            box-shadow: 0 8px 25px rgba(192, 57, 43, 0.4) !important;
+        }
+
         .features {
             margin-top: 30px;
             padding-top: 25px;
@@ -261,9 +291,14 @@ $currentYear = (int) date('Y');
                 </label>
             </div>
 
-            <button type="submit">
-                Generate & Download Excel
-            </button>
+            <div class="button-group">
+                <button type="submit" name="format" value="excel">
+                    Generate Excel
+                </button>
+                <button type="submit" name="format" value="pdf" class="btn-pdf">
+                    Generate PDF
+                </button>
+            </div>
         </form>
 
         <div class="features">
