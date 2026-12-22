@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['year'])) {
 }
 
 // Default selected year
-$selectedYear = 2026;
+$selectedYear = 2027;
 $currentYear = (int) date('Y');
 ?>
 <!DOCTYPE html>
