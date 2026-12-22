@@ -120,6 +120,38 @@ class CalendarGenerator
             '2026-09-16' => 'Malaysia Day',
             '2026-11-08' => 'Deepavali',
             '2026-12-25' => 'Christmas Day',
+
+            // ============ 2027 National Holidays ============
+            // Source: BKPP, Jabatan Perdana Menteri (kabinet.gov.my HKA_2027.pdf)
+            // CNY, Awal Ramadan, Aidilfitri, Raya Haji and Deepavali are subject to change
+            // Replacement days (02-08, 06-08, 08-16) are not in the BKPP list, they follow the Sunday replacement rule
+            '2027-01-01' => 'New Year\'s Day',
+            '2027-01-22' => 'Thaipusam',
+            '2027-02-01' => 'Federal Territory Day',
+            '2027-02-06' => 'Chinese New Year',
+            '2027-02-07' => 'Chinese New Year (Day 2)',
+            '2027-02-08' => 'CNY Replacement (most states) / Awal Ramadan (Johor, Kedah)',
+            '2027-02-24' => 'Nuzul Al-Quran',
+            '2027-03-10' => 'Hari Raya Aidilfitri',
+            '2027-03-11' => 'Hari Raya Aidilfitri (Day 2)',
+            '2027-05-01' => 'Labour Day',
+            '2027-05-17' => 'Hari Raya Haji',
+            '2027-05-18' => 'Hari Raya Haji (Day 2) (Kedah, Kelantan, Perlis, Terengganu)',
+            '2027-05-20' => 'Wesak Day',
+            '2027-05-30' => 'Pesta Kaamatan (Sabah, Labuan)',
+            '2027-05-31' => 'Pesta Kaamatan (Sabah, Labuan)',
+            '2027-06-01' => 'Gawai Dayak (Sarawak)',
+            '2027-06-02' => 'Gawai Dayak (Sarawak)',
+            '2027-06-06' => 'Awal Muharram',
+            '2027-06-07' => 'Agong Birthday',
+            '2027-06-08' => 'Awal Muharram Replacement (most states)',
+            '2027-07-22' => 'Sarawak Day',
+            '2027-08-15' => 'Maulidur Rasul',
+            '2027-08-16' => 'Maulidur Rasul Replacement (most states)',
+            '2027-08-31' => 'National Day',
+            '2027-09-16' => 'Malaysia Day',
+            '2027-10-28' => 'Deepavali (except Sarawak)',
+            '2027-12-25' => 'Christmas Day',
         ];
     }
 
@@ -167,6 +199,34 @@ class CalendarGenerator
             '2026-10-10' => 'Sarawak Governor Birthday',
             '2026-11-06' => 'Sultan Perak Birthday',
             '2026-12-11' => 'Sultan Selangor Birthday',
+
+            // 2027 State Holidays (same source)
+            // State names override national names on the same date, so 05-17 lists both
+            '2027-01-06' => 'Israk Mikraj (Kedah, N. Sembilan, Perlis, Terengganu)',
+            '2027-01-14' => 'Yang di-Pertuan Besar Negeri Sembilan Birthday',
+            '2027-02-20' => 'Hari Pengisytiharan Kemerdekaan (Melaka)',
+            '2027-03-04' => 'Hari Ulang Tahun Pertabalan Sultan Terengganu',
+            '2027-03-12' => 'Hari Raya Aidilfitri (Day 3) (Melaka)',
+            '2027-03-23' => 'Sultan Johor Birthday',
+            '2027-03-26' => 'Good Friday (Sabah, Sarawak)',
+            '2027-03-30' => 'Sabah Governor Birthday',
+            '2027-04-26' => 'Sultan Terengganu Birthday',
+            '2027-05-16' => 'Hari Arafah (Kelantan, Terengganu)',
+            '2027-05-17' => 'Hari Raya Haji / Raja Perlis Birthday',
+            '2027-05-22' => 'Hari Hol Pahang',
+            '2027-06-20' => 'Sultan Kedah Birthday',
+            '2027-07-07' => 'Hari Warisan Dunia Georgetown (Penang)',
+            '2027-07-10' => 'Penang Governor Birthday',
+            '2027-07-11' => 'Hari Hol Sultan Iskandar (Johor)',
+            '2027-07-30' => 'Sultan Pahang Birthday',
+            '2027-08-24' => 'Melaka Governor Birthday',
+            '2027-09-29' => 'Sultan Kelantan Birthday',
+            '2027-09-30' => 'Sultan Kelantan Birthday (Day 2)',
+            '2027-10-09' => 'Sarawak Governor Birthday',
+            '2027-11-05' => 'Sultan Perak Birthday',
+            '2027-12-11' => 'Sultan Selangor Birthday',
+            '2027-12-24' => 'Christmas Eve (Sabah)',
+            '2027-12-26' => 'Israk Mikraj (Kedah, N. Sembilan, Perlis, Terengganu)',
         ];
     }
 
@@ -193,6 +253,19 @@ class CalendarGenerator
         $this->addDateRange($holidays, '2026-08-28', '2026-09-06');
         // Year-end (Cuti Akhir): Dec 4 - Dec 31 (Kump A)
         $this->addDateRange($holidays, '2026-12-04', '2026-12-31');
+
+        // ============ 2027 School Holidays ============
+        // Ranges cover both Kumpulan A (Kedah, Kelantan, Terengganu) and Kumpulan B
+        // Year-end from 2026 continues: Jan 1 - Jan 3 (school opens Jan 4)
+        $this->addDateRange($holidays, '2027-01-01', '2027-01-03');
+        // Penggal 1: A Mar 5 - 13, B Mar 6 - 14
+        $this->addDateRange($holidays, '2027-03-05', '2027-03-14');
+        // Mid-year: A May 21 - Jun 5, B May 22 - Jun 6
+        $this->addDateRange($holidays, '2027-05-21', '2027-06-06');
+        // Penggal 2: A Aug 27 - Sept 4, B Aug 28 - Sept 5
+        $this->addDateRange($holidays, '2027-08-27', '2027-09-05');
+        // Year-end: A from Dec 3, B from Dec 4
+        $this->addDateRange($holidays, '2027-12-03', '2027-12-31');
 
         return $holidays;
     }

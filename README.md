@@ -9,7 +9,7 @@ A simple PHP web application that generates downloadable Excel calendar files wi
 ## Features
 
 - 12 monthly sheets in one Excel file
-- Malaysian public holidays (2025-2026) auto-populated
+- Malaysian public holidays (2025-2027) auto-populated
 - Horse-race style calendar layout
 - Space to write daily activities
 - Weekend columns highlighted in grey
